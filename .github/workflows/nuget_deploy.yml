@@ -1,3 +1,4 @@
+
 name: Release
 
 on:
@@ -9,30 +10,46 @@ jobs:
     if: github.repository == 'NorskHelsenett/HelseID.Library'
 
     runs-on: ubuntu-latest
+
+    permissions:
+      contents: read
+      id-token: write
+
     steps:
       - uses: actions/checkout@v6
+
       - name: Setup .NET
         uses: actions/setup-dotnet@v5
         with:
-          dotnet-version: | 
-            8.0.x
-            9.0.x
+          dotnet-version: |
             10.0.x
+            11.0.x
+
       - name: Build projects
         run: |
           dotnet build HelseId.Library/HelseId.Library.csproj -c Release
           dotnet build HelseId.Library.ClientCredentials/HelseId.Library.ClientCredentials.csproj -c Release
           dotnet build HelseId.Library.Mocks/HelseId.Library.Mocks.csproj -c Release
           dotnet build HelseId.Library.Selvbetjening/HelseId.Library.Selvbetjening.csproj -c Release
+
       - name: Build NuGet Packages
         run: |
           dotnet pack HelseId.Library/HelseId.Library.csproj -c Release
           dotnet pack HelseId.Library.ClientCredentials/HelseId.Library.ClientCredentials.csproj -c Release
           dotnet pack HelseId.Library.Mocks/HelseId.Library.Mocks.csproj -c Release
           dotnet pack HelseId.Library.Selvbetjening/HelseId.Library.Selvbetjening.csproj -c Release
+
+      - name: NuGet login
+        id: nuget-login
+        uses: NuGet/login@v1
+        with:
+          user: ${{ vars.NUGET_USER }}
+
       - name: Push NuGet Packages
+        env:
+          NUGET_API_KEY: ${{ steps.nuget-login.outputs.NUGET_API_KEY }}
         run: |
-          dotnet nuget push HelseId.Library/bin/Release/*.nupkg --source https://api.nuget.org/v3/index.json --skip-duplicate --api-key ${{ secrets.NUGET_API_KEY }}
-          dotnet nuget push HelseId.Library.ClientCredentials/bin/Release/*.nupkg --source https://api.nuget.org/v3/index.json --skip-duplicate --api-key ${{ secrets.NUGET_API_KEY }}
-          dotnet nuget push HelseId.Library.Mocks/bin/Release/*.nupkg --source https://api.nuget.org/v3/index.json --skip-duplicate --api-key ${{ secrets.NUGET_API_KEY }}
-          dotnet nuget push HelseId.Library.Selvbetjening/bin/Release/*.nupkg --source https://api.nuget.org/v3/index.json --skip-duplicate --api-key ${{ secrets.NUGET_API_KEY }}
+          dotnet nuget push HelseId.Library/bin/Release/*.nupkg --source https://api.nuget.org/v3/index.json --skip-duplicate --api-key "$NUGET_API_KEY"
+          dotnet nuget push HelseId.Library.ClientCredentials/bin/Release/*.nupkg --source https://api.nuget.org/v3/index.json --skip-duplicate --api-key "$NUGET_API_KEY"
+          dotnet nuget push HelseId.Library.Mocks/bin/Release/*.nupkg --source https://api.nuget.org/v3/index.json --skip-duplicate --api-key "$NUGET_API_KEY"
+          dotnet nuget push HelseId.Library.Selvbetjening/bin/Release/*.nupkg --source https://api.nuget.org/v3/index.json --skip-duplicate --api-key "$NUGET_API_KEY"
