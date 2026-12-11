@@ -29,9 +29,9 @@ public class DPoPProofCreatorTests : ConfigurationTests
 
         var token = GetJsonWebToken(dPoPProof);
 
-        token.GetHeaderValue<object>("alg").Should().Be("RS384");
+        token.GetHeaderValue<object>("alg").Should().Be(PsAlg);
         token.GetHeaderValue<object>("typ").Should().Be("dpop+jwt");
-        JsonSerializer.Serialize(token.GetHeaderValue<object>("jwk")).Should().Be("""{"kty":"RSA","n":"yegEZ3dzO9IkGqk_L8gCKLfMSlc9-MSmqYbcWhCTV_HpKCVSk16S-8XFdMgb8J0ZVxIPO_1udCv9V98y79atLrynewm9AzcVLqj8pj4zaYvtdlGMcGNBUXaLjhw57xrnsEOaF-3yg8NDXGwsJeUomPSvb1tu5qMZKPQoAwjwxe0KJXVFmriGom3RsoP2Uh4ce-1iLgVJx-h2_IqZyaCsySWP6doMKV2aRXToyDm6KH592dbMJ49Wqax5Vc2ucnWjfcR7Bj5YtDiaslv8btyNVmXwJVcEzobMrpXqnwHv_7xdkav1GvO6aU1XGIlKLPijie6W9i2JdmBDr4td0BRf0Q","e":"AQAB","alg":"RS384"}""");
+        JsonSerializer.Serialize(token.GetHeaderValue<object>("jwk")).Should().Be(GeneralPublicRsaKey);
         
         token.GetClaim("iat").Value.Should().Be("1735997820");
         token.GetClaim("jti").Value.Should().NotBeNullOrEmpty();
@@ -68,8 +68,8 @@ public class DPoPProofCreatorTests : ConfigurationTests
 
         var token = GetJsonWebToken(dPoPProof);
 
-        token.GetHeaderValue<object>("alg").Should().Be("ES384");
-        JsonSerializer.Serialize(token.GetHeaderValue<object>("jwk")).Should().Be("""{"kty":"EC","x":"_fwQ_E2rqeBOQ0YYzQBCvZNK60-n4PUG7cbJelBkuAbfEqmnaMHNUsReIsnE3432","y":"xbuUzn7GpWq7JuKgrY_QxskViWPyDk_MoIef5JXXPlWkdB24cQLVgm-Jgz8NOblZ","crv":"P-384"}""");
+        token.GetHeaderValue<object>("alg").Should().Be(EcAlg);
+        JsonSerializer.Serialize(token.GetHeaderValue<object>("jwk")).Should().Be(GeneralPublicEcKey);
     }
     
     [Test]
@@ -91,9 +91,10 @@ public class DPoPProofCreatorTests : ConfigurationTests
 
         var token = GetJsonWebToken(dPoPProof);
 
-        token.GetHeaderValue<object>("alg").Should().Be("RS384");
+        token.GetHeaderValue<object>("alg").Should().Be(PsAlg);
+        
         JsonSerializer.Serialize(token.GetHeaderValue<object>("jwk")).Should().StartWith("""{"kty":"RSA","n":""");
-        JsonSerializer.Serialize(token.GetHeaderValue<object>("jwk")).Should().EndWith(""","e":"AQAB","alg":"RS384"}""");
+        JsonSerializer.Serialize(token.GetHeaderValue<object>("jwk")).Should().EndWith($$""","e":"AQAB","alg":"{{PsAlg}}"}""");
     }
     
     [Test]

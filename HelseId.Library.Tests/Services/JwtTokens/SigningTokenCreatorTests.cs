@@ -33,7 +33,8 @@ public class SigningTokenCreatorTests : ConfigurationTests
         var jwt = await _signingTokenCreator.CreateSigningToken(_claimsCreatorMock, PayloadClaimParameters);
 
         jwt.Should().NotBeNullOrEmpty();
-        jwt.Should().Be("eyJhbGciOiJSUzM4NCIsInR5cCI6ImNsaWVudC1hdXRoZW50aWNhdGlvbitqd3QifQ.eyJpc3MiOiJkMDYxMmIyNy0xNzFkLTRlNjEtODdmMS05YjU3NGMwMmQxOTUiLCJzdWIiOiJkMDYxMmIyNy0xNzFkLTRlNjEtODdmMS05YjU3NGMwMmQxOTUiLCJqdGkiOiIzYWZiM2Y1Zi04MzVlLTQ5YzAtOTczNi1kN2JhNTUwMmE4M2EifQ.PQhRkjeS899WxFDYJYjlA5ejnTAjzSdr9kwjmYojApLhbqLYWhm3FbRr8Pc1_YjWUf8jgPmVIKo321xBLAjzCWdXram_Iqy4DcA9WbbxJOEiFE4wQzCI8RmNy9QAWvoqih1FgRoltzKEyfsxPkquMNxjuIknZMEICm-Wxf7RFk1xxg5AdaVfh0iCVHwQfEbhM88mGz4ESCo02Bx5L6SUgBlYTgzcWU8rMcbQHVByrymNsEYVvjvsSJ0jhpcmR_vTiobkR98INomSMd_XEh0E8xF3TQQqswfwYYj4h0w1F7fzF6AA71U7UFBzJn23KBVFc5H64Lk2_8CkB-RV7TZKTQ");
+        jwt.Should().StartWith("eyJhbGciOiJQUzUxMiIsImtpZCI6IlZ6di1IT2g1R1haUVVTTWlfTG1WNGY3dlFfd2dQOWFnZDRoRGEyeEcyMmciLCJ0eXAiOiJjbGllbnQtYXV0aGVudGljYXRpb24rand0In0.eyJpc3MiOiJkMDYxMmIyNy0xNzFkLTRlNjEtODdmMS05YjU3NGMwMmQxOTUiLCJzdWIiOiJkMDYxMmIyNy0xNzFkLTRlNjEtODdmMS05YjU3NGMwMmQxOTUiLCJqdGkiOiIzYWZiM2Y1Zi04MzVlLTQ5YzAtOTczNi1kN2JhNTUwMmE4M2EifQ");
+        jwt.Should().HaveLength(1002);
     }
     
     [Test]
